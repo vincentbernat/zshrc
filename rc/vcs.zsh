@@ -61,6 +61,8 @@
     _vbe_vcs_async_start() {
         async_start_worker vcs_info
         async_register_callback vcs_info _vbe_vcs_info_done
+        async_start_worker vcs_timer
+        async_register_callback vcs_timer _vbe_vcs_timer_done
     }
     _vbe_vcs_info() {
         cd -q $1
@@ -80,15 +82,37 @@
                 return
             fi
         fi
+        _vbe_vcs_pending=0
         vcs_info_msg_0_=$stdout
         (( $more )) || zle reset-prompt
+    }
+    _vbe_vcs_wait() {
+        zmodload zsh/zselect
+        zselect -t 25
+    }
+    _vbe_vcs_timer_done() {
+        local job=$1
+        local return_code=$2
+        local more=$6
+        if [[ $job == '[async]' ]]; then
+            [[ $return_code -eq 2 ]] && _vbe_vcs_async_start
+            return
+        fi
+        # Show a clock when the status is slow to update
+        if (( _vbe_vcs_pending )); then
+            vcs_info_msg_0_=${PRCH[clock]}
+            (( $more )) || zle reset-prompt
+        fi
     }
     _vbe_vcs_chpwd() {
         vcs_info_msg_0_=
     }
     _vbe_vcs_precmd() {
+        _vbe_vcs_pending=1
         async_flush_jobs vcs_info
+        async_flush_jobs vcs_timer
         async_job vcs_info _vbe_vcs_info $PWD
+        async_job vcs_timer _vbe_vcs_wait
     }
 
     autoload -Uz vcs_info

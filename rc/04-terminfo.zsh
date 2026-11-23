@@ -101,6 +101,7 @@ autoload -Uz zsh/terminfo zsh/termcap
                 envrc "envrc"
                 nix "nix"
                 completion ""
+                clock ${PRCH[ellipsis]}
             )
             ;|
         2)
@@ -112,6 +113,7 @@ autoload -Uz zsh/terminfo zsh/termcap
                 envrc $'\U1f343'
                 nix $'\U1f578'
                 completion $'\U1faa7'
+                clock $'\U1f552'
             )
             ;|
     esac
