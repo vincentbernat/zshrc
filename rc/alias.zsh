@@ -187,11 +187,11 @@ secret() {
 # - isolate --bind /tmp/.X11-unix{,} --ro-bind ~/.Xauthority{,} --bind /dev/dri{,} (insecure X11 access)
 # - isolate ls (run ls in a sandbox)
 # - isolate --share-net -- ping 1.1.1.1 (ping 1.1.1.1)
-# - inside=() isolate (nothing exposed)
-# - inside=(. ../go) isolate (both current directory and ../go are exposed)
+# - isolate_inside=() isolate (nothing exposed)
+# - isolate_inside=(. ../go) isolate (both current directory and ../go are exposed)
 (( $+commands[bwrap] )) && isolate() {
     local -a options moreoptions
-    local -a inside=("${(@)${(@)inside-$PWD}:#$HOME}")
+    local -a inside=("${(@)${(@)isolate_inside-$PWD}:#$HOME}")
     local gitok=0
     options=(
         --ro-bind /usr{,}
