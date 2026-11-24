@@ -189,6 +189,7 @@ secret() {
 # - isolate --share-net -- ping 1.1.1.1 (ping 1.1.1.1)
 # - isolate_inside=() isolate (nothing exposed)
 # - isolate_inside=(. ../go) isolate (both current directory and ../go are exposed)
+# - isolate_hide=(.env secrets) isolate (hide .env and secrets)
 (( $+commands[bwrap] )) && isolate() {
     local -a options moreoptions
     local -a inside=("${(@)${(@)isolate_inside-$PWD}:#$HOME}")
@@ -244,6 +245,14 @@ secret() {
         }
     done
     options=($options $moreoptions)
+    for d in $isolate_hide; do
+        d=${d:A}
+        if [[ -d $d ]]; then
+            options=($options --tmpfs $d)
+        elif [[ -e $d ]]; then
+            options=($options --ro-bind /dev/null $d)
+        fi
+    done
 
     if [[ $# -eq 0 ]]; then
         options=(
