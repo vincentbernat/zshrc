@@ -39,6 +39,7 @@ alias q="exit"
 (( $+commands[grep] )) && abbrev-alias grpe=grep
 (( $+commands[sudo] )) && abbrev-alias suod=sudo
 (( $+commands[ssh] )) && abbrev-alias shs=ssh && abbrev-alias ssg=ssh
+(( $+commands[nxsiv] )) && abbrev-alias nxsiv=nsxiv
 
 (( $+commands[mpv] )) && (( $+commands[nmcli] )) && {
     # mpv with lower best resolution when on metered connection
