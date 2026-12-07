@@ -239,6 +239,7 @@ secret() {
     for d in $inside; do
         d=${d:A}
         options=($options --bind $d{,})
+        [[ ${PWD:A} == $d || ${PWD:A} == $d/* ]] && options=($options --chdir ${PWD:A})
         (( gitok )) || {
             for g in $d/**/.git(ND/); do
                 options=($options --ro-bind $g{,})
