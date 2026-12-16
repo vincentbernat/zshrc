@@ -321,8 +321,13 @@ suzsh() {
 
 # Alias for local-run of tools. Currently, "nix run" only.
 ,() {
-    local app=$1 && shift
-    nix run .#$app -- "$@"
+    case $# in
+        0) nix run ;;
+        *)
+            local app=$1 && shift
+            nix run .#$app -- "$@"
+            ;;
+    esac
 }
 
 # Newline Delimited JSON pretty-printing.
