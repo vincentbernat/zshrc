@@ -281,13 +281,19 @@ secret() {
 }
 
 # Isolated commands
-(( $+commands[claude] )) && \
-    alias claude='isolate --share-net --bind ~/.config/claude-code{,} \
-      --overlay-src $GOPATH --tmp-overlay $GOPATH \
-      -- env --unset=TMUX SHELL=/bin/bash \
-      CLAUDE_CONFIG_DIR=$HOME/.config/claude-code \
-      CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 \
-      =claude'
+(( $+commands[claude] )) && claude() {
+        local -a isolate_args
+        isolate_args=(--share-net --bind ~/.config/claude-code{,})
+        [[ -d $GOPATH ]] && \
+            isolate_args=($isolate_args --overlay-src $GOPATH --tmp-overlay $GOPATH)
+        (( $+commands[pnpm] )) && \
+            isolate_args=($isolate_args --overlay-src $(pnpm store path) --tmp-overlay $(pnpm store path))
+        isolate $isolate_args \
+            -- env --unset=TMUX SHELL=/bin/bash \
+            CLAUDE_CONFIG_DIR=$HOME/.config/claude-code \
+            CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1 \
+            =claude "$@"
+    }
 
 # git
 (( $+commands[git] )) && abbrev-alias gls="git ls-files"
